@@ -1,0 +1,22 @@
+% Methods are procs. A method sees every field and every other method.
+define Point = class
+    field x
+    field y
+    method init = proc(x0, y0) {
+        set x = x0 ;
+        set y = y0 ;
+        self                % return the new object
+    }
+    method sum = proc() +(x, y)
+    method double = proc() *(2, .sum())
+    method moveX = proc(dx) set x = +(x, dx)
+end
+
+% .<o>m(args) calls method m of object o.
+define p = .<new Point>init(3, 4)
+.<p>sum()       % 7
+.<p>double()    % 14
+
+.<p>moveX(10)   % 13
+<p>x            % 13
+.<p>sum()       % 17

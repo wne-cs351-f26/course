@@ -1,0 +1,29 @@
+% A class sees its own statics and its superclass's statics.
+define A = class
+    static x = 3
+end
+define B = class
+    static y = 4
+end
+define C = class extends B
+    static z = 5
+end
+
+<C>z            % 5
+<C>y            % 4    C sees B's statics
+<C>x            % no binding for x    C does not see A's statics
+
+% Setting y through C changes B's y.
+set <C>y = 40   % 40
+<B>y            % 40
+
+% A static sees top-level definitions, but not an enclosing let.
+define x = 1    % after <C>x above, or <C>x would find this x
+define D =
+    let
+        x = 2
+    in
+        class
+            static y = x
+        end
+<D>y            % 1    the top-level x, not the let's

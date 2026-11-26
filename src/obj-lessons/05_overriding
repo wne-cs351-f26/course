@@ -1,0 +1,25 @@
+% A subclass can override a method.
+define Animal = class
+    method legs = proc() 4
+    method describe = proc() +(100, .<self>legs())   % how OBJ calls an overridable method
+    method describe2 = proc() +(100, .legs())         % plain call, for contrast below
+end
+
+define Bird = class extends Animal
+    method legs = proc() 2
+end
+
+define a = new Animal
+define b = new Bird
+
+% Same call, each object runs its own method.
+.<a>legs()          % 4
+.<b>legs()          % 2
+
+% Code written once for Animal works on every subclass.
+define show = proc(pet) .<pet>describe()
+.show(a)            % 104
+.show(b)            % 102
+
+% OBJ surprise: the plain internal call .legs() ignores Bird's override.
+.<b>describe2()     % 104

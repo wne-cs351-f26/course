@@ -1,0 +1,62 @@
+% Each reserved word is bound to an environment. Use it with <...>
+% to reach a name that a closer binding shadows.
+
+% this: the current part of the object.
+% Reaches a field shadowed by a formal.
+define P = class
+    field x
+    method setX = proc(x) set <this>x = x
+end
+define p = new P
+.<p>setX(3)         % 3
+<p>x                % 3
+
+% myclass: the current class's statics.
+% Reaches a static shadowed by a field.
+define Q = class
+    static n = 1
+    field n
+    method staticN = proc() <myclass>n
+end
+.<new Q>staticN()   % 1
+
+% super: the parent part of the object.
+% Reaches a parent's field shadowed by the child's field.
+define R = class
+    field n
+    method setR = proc() set n = 10
+end
+define S = class extends R
+    field n
+    method init = proc() { .setR() ; set n = 20 ; self }
+    method parentN = proc() <super>n
+end
+define s = .<new S>init()
+<s>n                % 20
+.<s>parentN()       % 10
+
+% superclass: the parent class's statics.
+% Reaches a parent's static shadowed by the child's static.
+define T = class
+    static n = 1
+end
+define U = class extends T
+    static n = 2
+    static parentN = proc() <superclass>n
+end
+<U>n                % 2
+.<U>parentN()       % 1
+
+% !@: the environment where the class is written.
+% Reaches a let's x, which the class's statics skip.
+define x = 1
+define V =
+    let
+        x = 2
+    in
+        class
+            static y = x
+            static z = <!@>x
+        end
+<V>y                % 1
+<V>z                % 2

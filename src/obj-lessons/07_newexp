@@ -1,0 +1,27 @@
+% An object of B has A's members and B's members.
+define A = class
+    static x = 3
+    field y
+    method f = proc() v          % a method in A tries to use B's field
+end
+define B = class extends A
+    static u = 5
+    field v
+    method g = proc() +(u, x)    % a method in B uses B's and A's statics
+end
+
+define b = new B
+define b2 = new B
+
+% Fields: each object has its own.
+set <b>y = 1    % 1
+<b2>y           % nil
+
+% Statics: one binding, shared by every object and the class.
+set <b>x = 30   % 30
+<b2>x           % 30
+<A>x            % 30
+
+% A method in B sees A's members; a method in A does not see B's.
+.<b>g()         % 35
+.<b>f()         % no binding for v

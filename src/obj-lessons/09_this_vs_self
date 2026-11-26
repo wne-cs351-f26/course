@@ -1,0 +1,26 @@
+% this: the part of the object where the method is written (shallow).
+% self: the whole object (deep).
+define A = class
+    field x
+    method setX = proc(v) set x = v
+    method thisX = proc() <this>x
+    method selfX = proc() <self>x
+    method getThis = proc() this
+    method getSelf = proc() self
+end
+define B = class extends A
+    field x
+    method init = proc() { .setX(1) ; set x = 2 ; self }
+    method onlyB = proc() 99
+end
+
+define b = .<new B>init()
+.<b>thisX()         % 1    A's x
+.<b>selfX()         % 2    B's x
+
+% Why init returns self: a method written in A that returns this
+% returns only A's part, which has no onlyB.
+define bThis = .<b>getThis()
+define bSelf = .<b>getSelf()
+.<bSelf>onlyB()     % 99
+.<bThis>onlyB()     % no binding for onlyB

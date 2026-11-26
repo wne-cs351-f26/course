@@ -36,3 +36,4 @@ demo-plcc-parse
 demo-plcc-rep
 demo-v0
 languages
+obj-lessons

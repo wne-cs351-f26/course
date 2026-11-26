@@ -1,0 +1,25 @@
+% A class with two fields; new makes an object.
+define Point = class
+    field x
+    field y
+end
+
+define p1 = new Point
+define p2 = new Point
+
+% <o>x reads field x of object o. Fields start as nil.
+<p1>x           % nil
+
+% set <o>x = ... writes a field.
+set <p1>x = 3   % 3
+set <p1>y = 4   % 4
+set <p2>x = 10  % 10
+
+% Each object has its own fields.
+<p1>x           % 3
+<p2>x           % 10
+<p2>y           % nil
+
+% Classes and objects are values.
+Point           % class
+p1              % object

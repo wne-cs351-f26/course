@@ -1,0 +1,39 @@
+% Static members belong to the class and are set when the class is defined.
+% Statics come first, then fields, then methods.
+define Counter = class
+    static count = 0
+    field id
+    method init = proc() {
+        set count = add1(count) ;   % a method can use a static
+        set id = count ;
+        self
+    }
+end
+
+% <C>x reaches a static through the class.
+<Counter>count            % 0
+
+define a = .<new Counter>init()
+define b = .<new Counter>init()
+
+% All objects share one count; each has its own id.
+<Counter>count            % 2
+<a>count                  % 2
+<a>id                     % 1
+<b>id                     % 2
+
+% A static cannot use fields or methods.
+define Bad = class
+    static peek = proc() id
+    field id
+end
+.<Bad>peek()              % no binding for id
+
+% Statics and methods can use top-level definitions.
+define x = 1
+define E = class
+    static y = x
+    method getX = proc() x
+end
+<E>y                      % 1
+.<new E>getX()            % 1

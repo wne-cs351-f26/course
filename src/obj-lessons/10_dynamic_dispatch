@@ -1,0 +1,16 @@
+% Which legs does each call find?
+define Animal = class
+    method legs = proc() 4
+    method plain = proc() .legs()          % found from Animal's part
+    method viaThis = proc() .<this>legs()  % same: this is Animal's part
+    method viaSelf = proc() .<self>legs()  % found from the bottom part
+end
+define Bird = class extends Animal
+    method legs = proc() 2
+end
+
+define b = new Bird
+.<b>legs()          % 2    <b> is the bottom part, so outside calls dispatch
+.<b>plain()         % 4
+.<b>viaThis()       % 4
+.<b>viaSelf()       % 2

@@ -1,0 +1,27 @@
+% Derived extends Base: a Derived object has Base's members too.
+define Base = class
+    static kind = 1
+    field n
+    method setN = proc(v) set n = v
+    method getN = proc() n
+end
+
+define Derived = class extends Base
+    field m
+    method init = proc(v, w) {
+        .setN(v) ;           % Derived's method calls Base's method
+        set m = w ;
+        self
+    }
+    method total = proc() +(n, m)   % and uses Base's field
+end
+
+define o = .<new Derived>init(3, 4)
+<o>n                % 3
+<o>m                % 4
+.<o>getN()          % 3
+.<o>total()         % 7
+
+% Statics are inherited too.
+<Derived>kind       % 1
+<o>kind             % 1
