@@ -1,0 +1,66 @@
+@startuml
+skinparam fileFontName monospaced
+
+file source [
+define A = class
+  static x = 3
+end
+define B = class
+  static y = 4
+end
+define C = class extends B
+  static z = 5
+end
+]
+
+map "empty:EnvNull" as empty_EnvNull {
+}
+
+map "init:EnvNode" as init_EnvNode {
+}
+
+map "init:Bindings" as init_Bindings {
+  A => ...
+  B => ...
+  C => ...
+}
+
+package "A" {
+  map "statics:EnvNode" as A_statics_EnvNode {
+  }
+
+  map "statics:Bindings" as A_statics_Bindings {
+    x => 3
+  }
+}
+
+package "B" {
+  map "statics:EnvNode" as B_statics_EnvNode {
+  }
+
+  map "statics:Bindings" as B_statics_Bindings {
+    y => 4
+  }
+}
+
+package "C" {
+  map "statics:EnvNode" as C_statics_EnvNode {
+  }
+
+  map "statics:Bindings" as C_statics_Bindings {
+    z => 5
+  }
+}
+
+empty_EnvNull <-- init_EnvNode
+init_EnvNode <--- A_statics_EnvNode
+A_statics_EnvNode -> A_statics_Bindings
+init_EnvNode -> init_Bindings
+
+init_EnvNode <--- B_statics_EnvNode
+B_statics_EnvNode -> B_statics_Bindings
+
+B_statics_EnvNode <-- C_statics_EnvNode
+C_statics_EnvNode -> C_statics_Bindings
+
+@enduml

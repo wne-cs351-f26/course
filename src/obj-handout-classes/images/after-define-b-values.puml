@@ -1,0 +1,160 @@
+@startuml
+skinparam fileFontName monospaced
+
+file source [
+define A = class
+  static x = 3
+  field y
+  method f = proc() v
+end
+define B = class extends A
+  static u = 5
+  field v
+  method g = proc() +(u, x)
+end
+define b = new B
+]
+
+map "empty:EnvNull" as empty_EnvNull {
+}
+
+map "init:EnvNode" as init_EnvNode {
+}
+
+map "init:Bindings" as init_Bindings {
+  A => ...
+  B => ...
+  b => ...
+}
+
+init_EnvNode -> init_Bindings
+
+empty_EnvNull <-- init_EnvNode
+
+map ":EnvClass" as A_EnvClass {
+  staticEnv *-> init_EnvNode
+}
+
+package "A" {
+  map "statics:EnvNode" as A_statics_EnvNode {
+  }
+
+  map "statics:Bindings" as A_statics_Bindings {
+    x => 3
+  }
+
+  A_statics_EnvNode -> A_statics_Bindings
+  init_EnvNode <-- A_statics_EnvNode
+
+  map "A:StdClass" as A_StdClass {
+    superClass *-> A_EnvClass
+    staticBindings *-> A_statics_Bindings
+    staticEnv *-> A_statics_EnvNode
+    fields => ...
+    methods => ...
+  }
+}
+
+package "B" {
+  map "statics:EnvNode" as B_statics_EnvNode {
+  }
+
+  map "statics:Bindings" as B_statics_Bindings {
+    u => 5
+  }
+
+  B_statics_EnvNode -> B_statics_Bindings
+  A_statics_EnvNode <-- B_statics_EnvNode
+
+  map "B:StdClass" as B_StdClass {
+    superClass *-> A_StdClass
+    staticBindings *-> B_statics_Bindings
+    staticEnv *-> B_statics_EnvNode
+    fields => ...
+    methods => ...
+  }
+}
+
+package "b" {
+
+  package "b::Root" {
+    map "root:EnvNode" as b_root_EnvNode {
+    }
+
+    map "root:Bindings" as b_root_Bindings {
+    }
+
+    b_root_EnvNode -> b_root_Bindings
+    init_EnvNode <-- b_root_EnvNode
+
+    map ":ObjectVal" as b_root_ObjectVal {
+      objectEnv *-> b_root_EnvNode
+    }
+  }
+
+  package "b::A" {
+    map "statics:EnvNode" as b_A_statics_EnvNode {
+    }
+
+    b_A_statics_EnvNode -> A_statics_Bindings
+    b_root_EnvNode <-- b_A_statics_EnvNode
+
+    map "fields:EnvNode" as b_A_fields_EnvNode {
+    }
+
+    map "fields:Bindings" as b_A_fields_Bindings {
+      y => nil
+    }
+
+    b_A_statics_EnvNode <-- b_A_fields_EnvNode
+    b_A_fields_EnvNode -> b_A_fields_Bindings
+
+    map "methods:EnvNode" as b_A_methods_EnvNode {
+    }
+
+    map "methods:Bindings" as b_A_methods_Bindings {
+      f => ...
+    }
+
+    b_A_methods_EnvNode -> b_A_methods_Bindings
+    b_A_fields_EnvNode <-- b_A_methods_EnvNode
+
+    map ":ObjectVal" as b_A_ObjectVal {
+      objectEnv *-> b_A_methods_EnvNode
+    }
+  }
+
+  package "b::B" {
+    map "statics:EnvNode" as b_B_statics_EnvNode {
+    }
+
+    b_B_statics_EnvNode -> B_statics_Bindings
+    b_A_methods_EnvNode <-- b_B_statics_EnvNode
+
+    map "fields:EnvNode" as b_B_fields_EnvNode {
+    }
+
+    map "fields:Bindings" as b_B_fields_Bindings {
+      v => nil
+    }
+
+    b_B_statics_EnvNode <-- b_B_fields_EnvNode
+    b_B_fields_EnvNode -> b_B_fields_Bindings
+
+    map "methods:EnvNode" as b_B_methods_EnvNode {
+    }
+
+    map "methods:Bindings" as b_B_methods_Bindings {
+      g => ...
+    }
+
+    b_B_methods_EnvNode -> b_B_methods_Bindings
+    b_B_fields_EnvNode <-- b_B_methods_EnvNode
+
+    map "b:ObjectVal" as b_B_ObjectVal {
+      objectEnv *-> b_B_methods_EnvNode
+    }
+  }
+}
+
+@enduml

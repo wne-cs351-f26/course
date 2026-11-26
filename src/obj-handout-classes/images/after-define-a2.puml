@@ -1,0 +1,123 @@
+@startuml
+skinparam fileFontName monospaced
+
+file source [
+define A = class
+  static x = 3
+  field y
+  method f = proc() v
+end
+define a = new A
+define a2 = new A
+]
+
+map "empty:EnvNull" as empty_EnvNull {
+}
+
+map "init:EnvNode" as init_EnvNode {
+}
+
+map "init:Bindings" as init_Bindings {
+  A => ...
+  a => ...
+  a2 => ...
+}
+
+package "A" {
+  map "statics:EnvNode" as A_statics_EnvNode {
+  }
+
+  map "statics:Bindings" as A_statics_Bindings {
+    x => 3
+  }
+}
+
+empty_EnvNull <-- init_EnvNode
+init_EnvNode <-- A_statics_EnvNode
+
+A_statics_EnvNode -> A_statics_Bindings
+init_EnvNode -> init_Bindings
+
+package "a" {
+
+  package "a::Root" {
+    map "root:EnvNode" as a_root_EnvNode {
+    }
+
+    map "root:Bindings" as a_root_Bindings {
+    }
+
+    a_root_EnvNode -> a_root_Bindings
+  }
+
+  package "a::A" {
+    map "statics:EnvNode" as a_A_statics_EnvNode {
+    }
+
+    map "fields:EnvNode" as a_A_fields_EnvNode {
+    }
+
+    map "fields:Bindings" as a_A_fields_Bindings {
+      y => nil
+    }
+
+    map "methods:EnvNode" as a_A_methods_EnvNode {
+    }
+
+    map "methods:Bindings" as a_A_methods_Bindings {
+      f => ...
+    }
+
+    a_A_statics_EnvNode -> A_statics_Bindings
+    a_A_fields_EnvNode -> a_A_fields_Bindings
+    a_A_methods_EnvNode -> a_A_methods_Bindings
+  }
+}
+
+init_EnvNode <-- a_root_EnvNode
+a_root_EnvNode <-- a_A_statics_EnvNode
+a_A_statics_EnvNode <-- a_A_fields_EnvNode
+a_A_fields_EnvNode <-- a_A_methods_EnvNode
+
+package "a2" {
+
+  package "a2::Root" {
+    map "root:EnvNode" as a2_root_EnvNode {
+    }
+
+    map "root:Bindings" as a2_root_Bindings {
+    }
+
+    a2_root_EnvNode -> a2_root_Bindings
+  }
+
+  package "a2::A" {
+    map "statics:EnvNode" as a2_A_statics_EnvNode {
+    }
+
+    map "fields:EnvNode" as a2_A_fields_EnvNode {
+    }
+
+    map "fields:Bindings" as a2_A_fields_Bindings {
+      y => nil
+    }
+
+    map "methods:EnvNode" as a2_A_methods_EnvNode {
+    }
+
+    map "methods:Bindings" as a2_A_methods_Bindings {
+      f => ...
+    }
+
+    a2_A_statics_EnvNode -> A_statics_Bindings
+    a2_A_fields_EnvNode -> a2_A_fields_Bindings
+    a2_A_methods_EnvNode -> a2_A_methods_Bindings
+  }
+}
+
+init_EnvNode <-- a2_root_EnvNode
+a2_root_EnvNode <-- a2_A_statics_EnvNode
+a2_A_statics_EnvNode <-- a2_A_fields_EnvNode
+a2_A_fields_EnvNode <-- a2_A_methods_EnvNode
+
+@enduml

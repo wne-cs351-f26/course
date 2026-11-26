@@ -1,0 +1,207 @@
+@startuml
+skinparam fileFontName monospaced
+
+file source [
+define A = class end
+define B = class extends A end
+define C = class extends B end
+define c = new C
+]
+
+map "empty:EnvNull" as empty_EnvNull {
+}
+
+map "init:EnvNode" as init_EnvNode {
+}
+
+map "init:Bindings" as init_Bindings {
+  A => ...
+  B => ...
+  C => ...
+  c => ...
+}
+
+map ":EnvClass" as A_EnvClass {
+  staticEnv =>
+}
+
+init_EnvNode <- A_EnvClass::staticEnv
+init_EnvNode -> init_Bindings
+empty_EnvNull <-- init_EnvNode
+
+package "A" {
+  map "A:StdClass" as A_StdClass {
+    superClass =>
+    staticBindings => ...
+    staticEnv =>
+    fields => ...
+    methods => ...
+  }
+
+  map "statics:EnvNode" as A_statics_EnvNode {
+  }
+
+  map "statics:Bindings" as A_statics_Bindings {
+    superclass *-> A_EnvClass
+    myclass *-> A_StdClass
+  }
+}
+
+package "B" {
+  map "B:StdClass" as B_StdClass {
+    superClass =>
+    staticBindings => ...
+    staticEnv =>
+    fields => ...
+    methods => ...
+  }
+
+  map "statics:EnvNode" as B_statics_EnvNode {
+  }
+
+  map "statics:Bindings" as B_statics_Bindings {
+    superclass *-> A_StdClass
+    myclass *-> B_StdClass
+  }
+}
+
+package "C" {
+  map "C:StdClass" as C_StdClass {
+    superClass =>
+    staticBindings => ...
+    staticEnv =>
+    fields => ...
+    methods => ...
+  }
+
+  map "statics:EnvNode" as C_statics_EnvNode {
+  }
+
+  map "statics:Bindings" as C_statics_Bindings {
+    superclass *-> B_StdClass
+    myclass *-> C_StdClass
+  }
+}
+
+init_EnvNode <--- A_statics_EnvNode
+A_statics_EnvNode <--- B_statics_EnvNode
+B_statics_EnvNode <--- C_statics_EnvNode
+A_EnvClass <--- A_StdClass::superClass
+A_StdClass <--- B_StdClass::superClass
+B_StdClass <--- C_StdClass::superClass
+
+A_statics_EnvNode <- A_StdClass::staticEnv
+B_statics_EnvNode <- B_StdClass::staticEnv
+C_statics_EnvNode <- C_StdClass::staticEnv
+
+A_statics_Bindings <- A_statics_EnvNode
+B_statics_Bindings <- B_statics_EnvNode
+C_statics_Bindings <- C_statics_EnvNode
+
+package "c" {
+
+  package "c::Root" {
+    map ":ObjectVal" as c_root_ObjectVal {
+      objectEnv =>
+    }
+
+    map "root:EnvNode" as c_root_EnvNode {
+    }
+
+    c_root_EnvNode <- c_root_ObjectVal::objectEnv
+
+    map "root:Bindings" as c_root_Bindings {
+      self =>
+    }
+  }
+
+  package "c::A" {
+    map "statics:EnvNode" as c_A_statics_EnvNode {
+    }
+
+    map "fields:EnvNode" as c_A_fields_EnvNode {
+    }
+
+    map ":ObjectVal" as c_A_ObjectVal {
+      objectEnv =>
+    }
+
+    map "fields:Bindings" as c_A_fields_Bindings {
+      super =>
+      this =>
+      self =>
+    }
+  }
+
+  package "c::B" {
+    map "statics:EnvNode" as c_B_statics_EnvNode {
+    }
+
+    map "fields:EnvNode" as c_B_fields_EnvNode {
+    }
+
+    map ":ObjectVal" as c_B_ObjectVal {
+      objectEnv =>
+    }
+
+    map "fields:Bindings" as c_B_fields_Bindings {
+      super =>
+      this =>
+      self =>
+    }
+  }
+
+  package "c::C" {
+    map "statics:EnvNode" as c_C_statics_EnvNode {
+    }
+
+    map "fields:EnvNode" as c_C_fields_EnvNode {
+    }
+
+    map "c:ObjectVal" as c_C_ObjectVal {
+      objectEnv =>
+    }
+
+    map "fields:Bindings" as c_C_fields_Bindings {
+      super =>
+      this =>
+      self =>
+    }
+  }
+}
+
+c_A_statics_EnvNode -> A_statics_Bindings
+c_B_statics_EnvNode -> B_statics_Bindings
+c_C_statics_EnvNode -> C_statics_Bindings
+
+init_EnvNode <-- c_root_EnvNode
+c_root_EnvNode <-- c_A_statics_EnvNode
+c_A_statics_EnvNode <-- c_A_fields_EnvNode
+c_A_fields_EnvNode <- c_A_ObjectVal::objectEnv
+c_A_fields_EnvNode <-- c_B_statics_EnvNode
+c_B_statics_EnvNode <-- c_B_fields_EnvNode
+c_B_fields_EnvNode <- c_B_ObjectVal::objectEnv
+c_B_fields_EnvNode <-- c_C_statics_EnvNode
+c_C_statics_EnvNode <-- c_C_fields_EnvNode
+c_C_fields_EnvNode <- c_C_ObjectVal::objectEnv
+
+c_root_EnvNode -> c_root_Bindings
+c_A_fields_EnvNode -> c_A_fields_Bindings
+c_B_fields_EnvNode -> c_B_fields_Bindings
+c_C_fields_EnvNode -> c_C_fields_Bindings
+
+c_root_Bindings::self -[norank]-> c_C_ObjectVal
+
+c_A_fields_Bindings::super -[norank]-> c_root_ObjectVal
+c_A_fields_Bindings::this -[norank]-> c_A_ObjectVal
+c_A_fields_Bindings::self -[norank]-> c_C_ObjectVal
+
+c_B_fields_Bindings::super -[norank]-> c_A_ObjectVal
+c_B_fields_Bindings::this -[norank]-> c_B_ObjectVal
+c_B_fields_Bindings::self -[norank]-> c_C_ObjectVal
+
+c_C_fields_Bindings::super -[norank]-> c_B_ObjectVal
+c_C_fields_Bindings::this -[norank]-> c_C_ObjectVal
+c_C_fields_Bindings::self -[norank]-> c_C_ObjectVal
+
+@enduml

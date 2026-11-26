@@ -1,0 +1,61 @@
+@startuml
+skinparam fileFontName monospaced
+
+file source [
+define A = class
+    static f = proc() 1
+    static g = proc() 2
+end
+]
+
+map "empty:EnvNull" as empty_EnvNull {
+}
+
+map "init:EnvNode" as init_EnvNode {
+}
+
+map "init:Bindings" as init_Bindings {
+  A => ...
+}
+
+init_EnvNode -> init_Bindings
+empty_EnvNull <-- init_EnvNode
+
+map "f:ProcVal" as f_ProcVal {
+  formals =>
+  body => 1
+  env =>
+}
+
+map "g:ProcVal" as g_ProcVal {
+  formals =>
+  body => 2
+  env =>
+}
+
+package "A" {
+  map "statics:EnvNode" as A_statics_EnvNode {
+  }
+
+  map "statics:Bindings" as A_statics_Bindings {
+    f *--> f_ProcVal
+    g *--> g_ProcVal
+  }
+
+  A_statics_EnvNode -> A_statics_Bindings
+
+  map "A:StdClass" as A_StdClass {
+    superClass => ...
+    staticBindings *-> A_statics_Bindings
+    staticEnv *-> A_statics_EnvNode
+    fields => ...
+    methods => ...
+  }
+}
+
+init_EnvNode <-- A_statics_EnvNode
+
+A_statics_EnvNode <-- f_ProcVal::env
+A_statics_EnvNode <-- g_ProcVal::env
+
+@enduml
