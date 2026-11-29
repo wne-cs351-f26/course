@@ -1,0 +1,68 @@
+@startuml
+skinparam fileFontName monospaced
+
+file source [
+define x = 1
+define V =
+  let
+    x = 2
+  in
+    class
+      static y = x
+      static z = <!@>x
+    end
+]
+
+map "empty:EnvNull" as empty_EnvNull {
+}
+
+map "init:EnvNode" as init_EnvNode {
+}
+
+map "init:Bindings" as init_Bindings {
+  x => 1
+  V => ...
+}
+
+map "let:EnvNode" as let_EnvNode {
+}
+
+map "let:Bindings" as let_Bindings {
+  x => 2
+}
+
+map ":EnvClass" as V_EnvClass {
+  staticEnv =>
+}
+
+init_EnvNode -> init_Bindings
+empty_EnvNull <-- init_EnvNode
+init_EnvNode <-- let_EnvNode
+let_EnvNode -> let_Bindings
+init_EnvNode <- V_EnvClass::staticEnv
+
+package "V" {
+  map "statics:EnvNode" as V_statics_EnvNode {
+  }
+
+  map ":ObjectVal" as V_bang_ObjectVal {
+    objectEnv =>
+  }
+
+  map "statics:Bindings" as V_statics_Bindings {
+    !@ *-> V_bang_ObjectVal
+    superclass =>
+    myclass => ...
+    y => 1
+    z => 2
+  }
+
+  V_statics_EnvNode -> V_statics_Bindings
+  init_EnvNode <-- V_statics_EnvNode
+}
+
+let_EnvNode <-- V_bang_ObjectVal::objectEnv
+
+V_statics_Bindings::superclass -[norank]-> V_EnvClass
+
+@enduml

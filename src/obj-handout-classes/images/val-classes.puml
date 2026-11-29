@@ -1,0 +1,28 @@
+@startuml
+abstract class Val {
+  env() { raise LanguageError() }
+  makeObject(Ref) { raise LanguageError() }
+}
+class ObjectVal extends Val {
+  objectEnv : Env
+  env() -> Env { return objectEnv }
+}
+abstract class ClassVal extends Val {
+  {abstract} makeObject(Ref) -> ObjectVal
+}
+class EnvClass extends ClassVal {
+  staticEnv : Env
+  env() -> Env { return staticEnv }
+  makeObject(Ref) -> ObjectVal
+}
+class StdClass extends ClassVal {
+  superClass : ClassVal
+  staticBindings : Bindings
+  staticEnv : Env
+  fields : Fields
+  methods : Methods
+  env() -> Env { return staticEnv }
+  makeObject(Ref) -> ObjectVal
+}
+
+@enduml

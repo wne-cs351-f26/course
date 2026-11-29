@@ -1,0 +1,193 @@
+@startuml
+skinparam fileFontName monospaced
+
+file source [
+define Animal = class
+  method legs = proc() 4
+  method plain = proc() .legs()
+  method viaThis = proc() .<this>legs()
+  method viaSelf = proc() .<self>legs()
+end
+define Bird = class extends Animal
+  method legs = proc() 2
+end
+define b = new Bird
+]
+
+map "empty:EnvNull" as empty_EnvNull {
+}
+
+map "init:EnvNode" as init_EnvNode {
+}
+
+map "init:Bindings" as init_Bindings {
+  Animal => ...
+  Bird => ...
+  b => ...
+}
+
+init_EnvNode -> init_Bindings
+empty_EnvNull <-- init_EnvNode
+
+package "Animal" {
+  map "statics:EnvNode" as Animal_statics_EnvNode {
+  }
+
+  map "statics:Bindings" as Animal_statics_Bindings {
+    superclass => ...
+    myclass => ...
+  }
+
+  Animal_statics_EnvNode -> Animal_statics_Bindings
+  init_EnvNode <-- Animal_statics_EnvNode
+}
+
+package "Bird" {
+  map "statics:EnvNode" as Bird_statics_EnvNode {
+  }
+
+  map "statics:Bindings" as Bird_statics_Bindings {
+    superclass => ...
+    myclass => ...
+  }
+
+  Bird_statics_EnvNode -> Bird_statics_Bindings
+  Animal_statics_EnvNode <-- Bird_statics_EnvNode
+}
+
+package "b" {
+
+  package "b::Root" {
+    map "root:EnvNode" as b_root_EnvNode {
+    }
+
+    map ":ObjectVal" as b_root_ObjectVal {
+      objectEnv =>
+    }
+
+    map "root:Bindings" as b_root_Bindings {
+      self => ...
+    }
+
+    b_root_EnvNode -> b_root_Bindings
+    b_root_EnvNode <- b_root_ObjectVal::objectEnv
+    init_EnvNode <-- b_root_EnvNode
+  }
+
+  package "b::Animal" {
+    map "statics:EnvNode" as b_Animal_statics_EnvNode {
+    }
+
+    b_Animal_statics_EnvNode -> Animal_statics_Bindings
+    b_root_EnvNode <-- b_Animal_statics_EnvNode
+
+    map "fields:EnvNode" as b_Animal_fields_EnvNode {
+    }
+
+    map "fields:Bindings" as b_Animal_fields_Bindings {
+      super => ...
+      this =>
+      self =>
+    }
+
+    b_Animal_statics_EnvNode <-- b_Animal_fields_EnvNode
+    b_Animal_fields_EnvNode -> b_Animal_fields_Bindings
+
+    map "methods:EnvNode" as b_Animal_methods_EnvNode {
+    }
+
+    map ":ObjectVal" as b_Animal_ObjectVal {
+      objectEnv =>
+    }
+
+    map "legs:ProcVal" as Animal_legs_ProcVal {
+      formals =>
+      body => 4
+      env =>
+    }
+
+    map "plain:ProcVal" as plain_ProcVal {
+      formals =>
+      body => .legs()
+      env =>
+    }
+
+    map "viaThis:ProcVal" as viaThis_ProcVal {
+      formals =>
+      body => .<this>legs()
+      env =>
+    }
+
+    map "viaSelf:ProcVal" as viaSelf_ProcVal {
+      formals =>
+      body => .<self>legs()
+      env =>
+    }
+
+    map "methods:Bindings" as b_Animal_methods_Bindings {
+      legs *--> Animal_legs_ProcVal
+      plain *--> plain_ProcVal
+      viaThis *--> viaThis_ProcVal
+      viaSelf *--> viaSelf_ProcVal
+    }
+
+    b_Animal_methods_EnvNode -> b_Animal_methods_Bindings
+    b_Animal_fields_EnvNode <-- b_Animal_methods_EnvNode
+    b_Animal_methods_EnvNode <- b_Animal_ObjectVal::objectEnv
+  }
+
+  package "b::Bird" {
+    map "statics:EnvNode" as b_Bird_statics_EnvNode {
+    }
+
+    b_Bird_statics_EnvNode -> Bird_statics_Bindings
+    b_Animal_methods_EnvNode <--- b_Bird_statics_EnvNode
+
+    map "fields:EnvNode" as b_Bird_fields_EnvNode {
+    }
+
+    map "fields:Bindings" as b_Bird_fields_Bindings {
+      super => ...
+      this =>
+      self =>
+    }
+
+    b_Bird_statics_EnvNode <-- b_Bird_fields_EnvNode
+    b_Bird_fields_EnvNode -> b_Bird_fields_Bindings
+
+    map "methods:EnvNode" as b_Bird_methods_EnvNode {
+    }
+
+    map "b:ObjectVal" as b_Bird_ObjectVal {
+      objectEnv =>
+    }
+
+    map "legs:ProcVal" as Bird_legs_ProcVal {
+      formals =>
+      body => 2
+      env =>
+    }
+
+    map "methods:Bindings" as b_Bird_methods_Bindings {
+      legs *--> Bird_legs_ProcVal
+    }
+
+    b_Bird_methods_EnvNode -> b_Bird_methods_Bindings
+    b_Bird_fields_EnvNode <-- b_Bird_methods_EnvNode
+    b_Bird_methods_EnvNode <- b_Bird_ObjectVal::objectEnv
+  }
+}
+
+b_Animal_methods_EnvNode <-[norank]- Animal_legs_ProcVal::env
+b_Animal_methods_EnvNode <-[norank]- plain_ProcVal::env
+b_Animal_methods_EnvNode <-[norank]- viaThis_ProcVal::env
+b_Animal_methods_EnvNode <-[norank]- viaSelf_ProcVal::env
+b_Bird_methods_EnvNode <-[norank]- Bird_legs_ProcVal::env
+
+b_Animal_fields_Bindings::this -[norank]-> b_Animal_ObjectVal
+b_Animal_fields_Bindings::self -[norank]-> b_Bird_ObjectVal
+
+b_Bird_fields_Bindings::this -[norank]-> b_Bird_ObjectVal
+b_Bird_fields_Bindings::self -[norank]-> b_Bird_ObjectVal
+
+@enduml

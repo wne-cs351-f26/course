@@ -38,3 +38,4 @@ demo-v0
 languages
 obj-lessons
 obj-handout-classes
+obj-handout-dispatch
