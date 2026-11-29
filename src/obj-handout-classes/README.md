@@ -16,6 +16,9 @@ Open `classes-and-objects.md` and preview it (in VS Code, right-click the file
 and choose **Open Preview**). If the preview stops partway or looks out of
 date, run **Markdown: Refresh Preview** from the Command Palette.
 
+`classes-and-objects.pdf` is the same handout as a PDF, with line numbers on
+the code excerpts.
+
 The handout runs two lessons from `obj-lessons` and quotes the OBJ
 implementation in `languages/OBJ`. To follow along, run the lessons as
 `obj-lessons/README.md` describes.
@@ -25,5 +28,6 @@ implementation in `languages/OBJ`. To follow along, run the lessons as
 | File | What it is |
 | --- | --- |
 | `classes-and-objects.md` | the handout |
+| `classes-and-objects.pdf` | the same handout as a PDF, to print or to read outside VS Code |
 | `images/*.png` | its figures |
 | `images/*.puml` | the PlantUML source for each figure |
