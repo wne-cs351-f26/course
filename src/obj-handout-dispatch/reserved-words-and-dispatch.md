@@ -1,6 +1,6 @@
 # Reserved words and dynamic dispatch
 
-*How classes and objects are built* ended with names that every class and
+*How classes and objects are built* pointed at names that every class and
 object has: `this`, `super` and `self` in each part's fields, `myclass` and
 `superclass` in each class's statics, and `!@`. This handout explains them,
 then uses two of them, `this` and `self`, to explain polymorphism: which
@@ -17,11 +17,10 @@ For each construct below, the order is the same as before:
 3. **The code**: the `eval` that builds it.
 
 Code excerpts are from `../languages/OBJ/python/spec.plcc` and
-`../languages/OBJ/grammar.plcc`, with line numbers.
+`../languages/OBJ/grammar.plcc`, with line numbers. Run each lesson from
+`src/languages/OBJ/python`; the comment beside each line says what it prints.
 
 ## A question to start
-
-From `src/languages/OBJ/python`:
 
 ```bash
 plcc-rep ../../../obj-lessons/05_overriding
@@ -198,14 +197,14 @@ In each class's statics:
 
 In Listings 3–6:
 
-* `set <this>x = x` in `setX`: `this` is `p`'s part for `P`, whose
-  environment holds the field `x`. The formal `x` is bound below the part, in
+* `set <this>x = x` in `setX`: `this` is `p::P`, whose environment holds the
+  field `x`. The formal `x` is bound below the part, in
   the environment `setX`'s body runs in, so a search from `this` never sees
   it: `<this>x` is the field.
 * `<myclass>n` in `staticN`: `myclass` is `Q`, whose environment is its
   statics. The field `n` is not in that chain.
-* `<super>n` in `S`'s method `parentN`: `super` is `s`'s part for `R`. The search starts
-  there, above `S`'s part, so it finds `R`'s `n`.
+* `<super>n` in `S`'s method `parentN`: `super` is `s::R`. The search starts
+  there, above `s::S`, so it finds `R`'s `n`.
 * `<superclass>n` in `U`'s static `parentN`: `superclass` is `T`, whose statics have
   `n` = 1.
 
@@ -215,26 +214,16 @@ with `superclass`:
 **Figure 2: `superclass` and `!@` lead out of a class to different places**\
 ![](images/after-define-V-bang.png)
 
-* A class's statics extend its superclass's statics, so a lookup from a
-  static goes up through the superclass. `V` has no `extends`, so its
-  superclass is the `:EnvClass`, whose environment is `init`, and `V`'s
-  statics environment points straight up to `init`. Both `x` and
-  `<superclass>x` find the top-level `x`, 1. The `let` is not in that chain.
-* `!@` is bound to an `ObjectVal` around the environment the `class`
-  expression was evaluated in. For `V`, that is the `let`'s environment,
-  where `x` is 2.
-
-`superclass` reaches the class the class extends; `!@` reaches the place
-where the class is written. `V` is the same program shape as `D` in *How
-classes and objects are built*: there `<D>y` was 1, and `<!@>x` is how a
-static reaches the `let`.
+`!@` is bound to an `ObjectVal` around the environment the `class`
+expression was evaluated in: for `V`, the `let`'s, where `x` is 2.
+`superclass` leads up the class's chain; `!@` leads to where the class is
+written.
 
 ### The code
 
 A class is made by a `class` expression. `ClassExp.eval` (`spec.plcc`, lines
-753–754) passes the work to `ClassDecl.eval` (lines 767–769), which finds
-the superclass and calls the `StdClass` constructor, as in *How classes and
-objects are built*:
+753–754) passes the work to `ClassDecl.eval` (lines 767–769), as in *How
+classes and objects are built*:
 
 ```python
 def eval(self, env):
@@ -247,8 +236,9 @@ def eval(self, env):
     return StdClass(env, superClass, self.statics, self.fields, self.methods)
 ```
 
-`env` on line 769 is the environment the `class` expression is evaluated in;
-the constructor calls it `localEnv`.
+* Line 769 passes `env`, the environment the `class` expression is evaluated
+  in, to the `StdClass` constructor, which calls it `localEnv`. `!@` comes
+  from it.
 
 The statics bindings are made in the `StdClass` constructor (lines 426–449):
 
@@ -279,10 +269,9 @@ The statics bindings are made in the `StdClass` constructor (lines 426–449):
         statics.addStaticBindings(staticEnv)
 ```
 
-Lines 441–444 bind three names in the class's statics environment, before
-line 449 adds the class's own statics. So a static can use them, as
-`parentN` in Listing 6 uses `superclass`.
-
+* Lines 441–444 bind three names in the class's statics environment, before
+  line 449 adds the class's own statics. So a static can use them, as
+  `parentN` in Listing 6 uses `superclass`.
 * Line 441: `!@` is bound to a new `ObjectVal` around `localEnv`, the
   environment the `class` expression is evaluated in. This is the only use
   of `localEnv`.
@@ -292,8 +281,7 @@ line 449 adds the class's own statics. So a static can use them, as
   `EnvClass` for a class without `extends`.
 
 An object is made by `new`. `NewExp.eval` (lines 873–881), as in *How
-classes and objects are built*, makes a reference, `objRef`, and asks the
-class to make the object:
+classes and objects are built*:
 
 ```python
 def eval(self, env):
@@ -306,6 +294,9 @@ def eval(self, env):
     # set the reference to the newly created object
     return objRef.setRef(objectVal)
 ```
+
+* Line 877 makes `objRef`, the reference every part's `self` will share.
+* Line 879 builds the object, below; line 881 sets `objRef` to it.
 
 The fields bindings are made in `StdClass.makeObject` (lines 454–483), called
 on line 879. It builds one part of an object:
@@ -343,17 +334,15 @@ on line 879. It builds one part of an object:
         return objectVal
 ```
 
-Lines 476–482 bind three names in the part's fields, after the part's
-`ObjectVal` exists (line 474):
-
+* Lines 476–482 bind three names in the part's fields, after the part's
+  `ObjectVal` exists (line 474).
 * Line 477: `super` is bound to `parent`, the `ObjectVal` of the part above,
   built on line 456.
 * Line 480: `self` is bound to `objRef`, made on line 877. Section 2
   explains it.
 * Line 482: `this` is bound to `objectVal`, this part's own `ObjectVal`.
 
-The root part comes from `EnvClass.makeObject` (lines 402–409), which binds
-only `self` (line 408):
+The root part comes from `EnvClass.makeObject` (lines 402–409):
 
 ```python
     def makeObject(self, objRef):
@@ -365,6 +354,8 @@ only `self` (line 408):
         fieldBindings.add(Binding("self", objRef))  # deep
         return ObjectVal(env)
 ```
+
+* Line 408 binds only `self`, to the same `objRef`.
 
 A program cannot declare a static, field, method, formal or `let` variable
 named `myclass`, `superclass`, `this`, `super` or `self`: `field self` gives `reserved ID: self`. The check
@@ -432,14 +423,12 @@ bottom of the part where the method is written; a lookup through `self`
 starts at the bottom of the whole object.
 
 Listing 8's `b` is built like Figure 1's `c`, with two class parts instead of
-three: `b`'s part for `B` at the bottom, with `B`'s `x` in its fields, and
-`b`'s part for `A` above it, with `A`'s `x`. (Figure 1's classes have no
+three: `b::B` at the bottom, with `B`'s `x` in its fields, and `b::A` above
+it, with `A`'s `x`. (Figure 1's classes have no
 methods, so each part ends at its fields.)
 
 `self` is bound *deep*: in every part, it is the whole object. `this` is
-bound *shallow*: it is only the part where the method is written. Listing 8's
-first two comments use the same words, and so does the code (lines 480 and
-482).
+bound *shallow*: it is only the part where the method is written.
 
 * Through deep `self`, a lookup starts at the class the object was made from,
   so it finds that class's binding. Choosing by the class of the object, at
@@ -453,18 +442,17 @@ superclass, acts according to the class of each object it runs on.
 
 In Java, dynamic dispatch applies only to methods. In a method written in
 `A`, `this.x` is `A`'s `x`, even on an object of a subclass that declares its
-own `x`. Python has nothing to choose: an object has only one attribute named
-`x`. OBJ dispatches fields too: through `self`, `selfX` in Listing 8 finds
+own `x`. OBJ dispatches fields too: through `self`, `selfX` in Listing 8 finds
 `B`'s `x`.
 
 In Listing 8, `b` is an object of `B`:
 
-* `thisX` is written in `A`, so its shallow `this` is `b`'s part for `A`. The
-  search starts there and finds `A`'s `x`, 1: no dynamic dispatch.
-* `selfX`'s deep `self` is the bottom, `b`'s part for `B`. The search starts
-  there and finds `B`'s `x`, 2, before it reaches `A`'s: dynamic dispatch.
-* In Listing 9, `getThis` returns `A`'s part. Its chain goes up from `A`'s part, and
-  `onlyB` is below it.
+* `thisX` is written in `A`, so its shallow `this` is `b::A`. The search
+  starts there and finds `A`'s `x`, 1: no dynamic dispatch.
+* `selfX`'s deep `self` is the bottom, `b::B`. The search starts there and
+  finds `B`'s `x`, 2, before it reaches `A`'s: dynamic dispatch.
+* In Listing 9, `getThis` returns `b::A`. Its chain goes up from `b::A`, and
+  `onlyB` is below it, in `b::B`.
 
 That is why an `init` ends with `self`. `self` is the whole object whichever
 class's method returns it. `this` is the whole object only in a method of the
@@ -568,11 +556,12 @@ def eval(self, env):
     return v.apply(args, env)
 ```
 
-Line 680 finds the procedure: it evaluates the expression between the dot and
-the parentheses. Line 682 applies it. Nothing here knows about classes or
-objects. Which `legs` a call gets depends only on that expression and the
-environment it is evaluated in.
+* Line 680 finds the procedure: it evaluates the expression between the dot
+  and the parentheses.
+* Line 682 applies it.
 
+Nothing here knows about classes or objects. Which `legs` a call gets
+depends only on that expression and the environment it is evaluated in.
 Inside a method, that environment is in the method's own part. A method is a
 `ProcVal` (lines 210–229):
 
@@ -599,11 +588,13 @@ class ProcVal(Val):
         return self.procEnv
 ```
 
-A method's `procEnv` (line 218; the `env` row in Figure 3) is its part's methods environment, set when
-`makeObject` builds the part (line 471). `apply` runs the body in an
-environment that extends `procEnv` (line 225), not the caller's `env`. So in
-`plain`, `viaThis` and `viaSelf`, the current environment is in `b::Animal`,
-wherever the call came from.
+* Line 218: a method's `procEnv` (the `env` row in Figure 3) is its part's
+  methods environment, set when `makeObject` builds the part (line 471).
+* Line 225: `apply` runs the body in an environment that extends `procEnv`.
+  The caller's `env` (line 220) is not used.
+
+So in `plain`, `viaThis` and `viaSelf`, the current environment is in
+`b::Animal`, wherever the call came from.
 
 In `.legs()`, the expression is a `VarExp` (lines 619–620):
 
@@ -612,9 +603,9 @@ def eval(self, env):
     return env.applyEnv(self.symbol.lexeme)
 ```
 
-It looks `legs` up in the current environment, from `b::Animal` up, and finds
-`Animal`'s `legs`: static scoping, as for any `proc`, and no dynamic
-dispatch.
+* Line 620 looks `legs` up in `env`, the current environment: from
+  `b::Animal` up. It finds `Animal`'s `legs`: static scoping, as for any
+  `proc`, and no dynamic dispatch.
 
 In `.<self>legs()`, the expression is an `EnvExp` (lines 903–905):
 
@@ -665,12 +656,5 @@ Each row is a method written in a class `A`, run on an object of a subclass
 | A plain call, `legs()` | `.legs()`: `A`'s | `legs()`: `B`'s, same as `this.legs()` | error: write `self.legs()` |
 | The field `x` | `<this>x`: `A`'s; `<self>x`: `B`'s | `this.x`: `A`'s | `self.x`: the object has one `x` |
 
-In short:
-
-* Java's `this` acts like OBJ's `self` for methods and like OBJ's `this` for
-  fields.
-* Python's `self` acts like OBJ's `self`, and a Python object has only one
-  field of each name.
-* Of the three, only OBJ has a plain call that does not dispatch. That is
-  `describe2`'s
-  surprise.
+Of the three, only OBJ has a plain call that does not dispatch:
+`describe2`'s surprise.

@@ -12,7 +12,8 @@ For each construct below, the order is the same:
 3. **The code**: the `eval` that builds it.
 
 Code excerpts are from `../languages/OBJ/python/spec.plcc` and
-`../languages/OBJ/grammar.plcc`, with line numbers.
+`../languages/OBJ/grammar.plcc`, with line numbers. Run each lesson from
+`src/languages/OBJ/python`; the comment beside each line says what it prints.
 
 ## 1. EnvExp: `<e1>e2`
 
@@ -52,31 +53,22 @@ def eval(self, env):
     return self.eExp.eval(v.env())
 ```
 
-`v.env()` is the environment that a class or an object carries. In OBJ,
-classes and objects are values, and the interpreter has a class for each.
-Figure 1 is a class diagram of those classes, not an environment diagram:
+* Line 904 evaluates `e1`, the expression between `<` and `>`: a class or
+  an object.
+* Line 905 evaluates `e2` in `v.env()`, the environment that class or object
+  carries.
+
+In OBJ, classes and objects are values, and the interpreter has a class for
+each. Figure 1 is a class diagram of those classes, not an environment
+diagram:
 
 **Figure 1: The interpreter's classes for classes and objects**\
 ![](images/val-classes.png)
 
 An object is made of `ObjectVal`s. A class is a `ClassVal`: a `StdClass`,
 made by a `class` expression, or an `EnvClass`, the stand-in superclass of a
-class without `extends` (section 2). Each overrides `Val`'s `env()`.
-
-
-`spec.plcc`, lines 451–452 (`StdClass`, a class):
-
-```python
-    def env(self):
-        return self.staticEnv
-```
-
-`spec.plcc`, lines 506–507 (`ObjectVal`, an object):
-
-```python
-    def env(self):
-        return self.objectEnv
-```
+class without `extends` (section 2). In Figure 1, a class's `env()`
+returns its `staticEnv`, and an object's returns its `objectEnv`.
 
 So `<Counter>count` looks up `count` in `Counter`'s `staticEnv`, and `<p1>x`
 looks up `x` in `p1`'s `objectEnv`. The next two sections show how `class`
@@ -86,13 +78,9 @@ builds a `staticEnv` and how `new` builds an `objectEnv`.
 
 ### How it runs
 
-From `src/languages/OBJ/python`:
-
 ```bash
 plcc-rep ../../../obj-lessons/06_classexp
 ```
-
-The comment beside each line says what it prints.
 
 **Listing 2: A class sees its own statics and its superclass's**
 
@@ -187,8 +175,10 @@ superclasses.
 <Methods>        **= METHOD <SYMBOL> EQUALS <Proc>
 ```
 
+* Lines 113–114: `extends` and its expression are optional.
+
 `ClassExp.eval` passes the work to `ClassDecl.eval` (`spec.plcc`, line 754).
-`ClassDecl.eval`, lines 767–769, finds the superclass and builds a `StdClass`:
+`ClassDecl.eval`, lines 767–769:
 
 ```python
 def eval(self, env):
@@ -196,8 +186,11 @@ def eval(self, env):
     return StdClass(env, superClass, self.statics, self.fields, self.methods)
 ```
 
-The superclass comes from `Ext`. With `extends`, `Ext1` (lines 791–793)
-evaluates the expression and requires a class:
+* Line 768 gets the superclass from `Ext`.
+* Line 769 builds the `StdClass`, passing `env`, the environment the `class`
+  expression is evaluated in.
+
+With `extends`, `Ext1` (lines 791–793):
 
 ```python
 def toClassVal(self, env):
@@ -205,15 +198,19 @@ def toClassVal(self, env):
     return v.classVal()
 ```
 
-Without `extends`, `Ext0` (lines 785–786) uses an `EnvClass`:
+* Line 792 evaluates the expression after `extends`; line 793 requires a
+  class.
+
+Without `extends`, `Ext0` (lines 785–786):
 
 ```python
 def toClassVal(self, env):
     return EnvClass.envClass()
 ```
 
-An `EnvClass` is a stand-in superclass whose environment is the top-level
-environment, `init` (lines 389–397):
+* Line 786 always returns an `EnvClass`, wherever the class is written.
+
+An `EnvClass` is a stand-in superclass (lines 389–397):
 
 ```python
     def envClass():
@@ -227,8 +224,11 @@ environment, `init` (lines 389–397):
         return self.staticEnv
 ```
 
-Figure 2 has no box for `EnvClass`. Its only job is to supply `init` as
-`superClass.env()`, so `A` and `B` point straight up to `init`.
+* Line 391: its environment is `Program.env`, the top-level environment,
+  `init`.
+* Line 397: `env()` returns it. So a class without `extends` has `init` as
+  `superClass.env()`, and `A` and `B` in Figure 2 point straight up to
+  `init`. Figure 2 has no box for `EnvClass`.
 
 The `StdClass` constructor (lines 426–449) builds the statics environment:
 
@@ -259,16 +259,14 @@ The `StdClass` constructor (lines 426–449) builds the statics environment:
         statics.addStaticBindings(staticEnv)
 ```
 
-Lines 436–439 build each statics environment in Figure 2: take the
-superclass's environment and extend it with a new, empty set of bindings. Fields and methods are only saved
-(lines 433–434); `new` uses them.
-
-Lines 441–444 bind `!@`, `myclass` and `superclass` in every class's statics.
-Figures 2–7 leave them out; *Reserved words and dynamic dispatch* explains them.
-
-Line 449 fills in the statics. `Statics.addStaticBindings` (lines 814–817)
-evaluates each static's expression in the statics environment and adds the
-binding, in order, like a top-level `define`:
+* Lines 436–439 build each statics environment in Figure 2: the
+  superclass's environment (line 436), extended with a new, empty set of
+  bindings (lines 437–438).
+* Lines 433–434 only save the fields and methods; `new` uses them.
+* Lines 441–444 bind `!@`, `myclass` and `superclass` in every class's
+  statics. Figures 2–7 leave them out.
+* Line 449 fills in the statics, with `Statics.addStaticBindings` (lines
+  814–817):
 
 ```python
 def addStaticBindings(self, env):
@@ -277,6 +275,10 @@ def addStaticBindings(self, env):
         env.add(Binding(sym.lexeme, ValRef(val)))
 ```
 
+* Line 816 evaluates each static's expression in the statics environment, so
+  it sees the statics before it and the superclass's.
+* Line 817 adds the binding, in order, like a top-level `define`.
+
 ### Why `<D>y` is 1
 
 In Listing 4, `D`'s class has no `extends`, so its superclass is an `EnvClass` and its
@@ -284,22 +286,16 @@ statics environment extends `init` (lines 786, 391, 436). The `static y = x`
 expression is evaluated in that statics environment (line 816). The chain
 goes from `D`'s statics straight to `init`, where `x` is 1.
 
-The `let`'s environment does reach the constructor, as `env` in
-`ClassDecl.eval` and then as `localEnv`. But it is never in the chain: the
-chain is built only from `superClass.env()`, and a `let` is not a class.
-(`localEnv` is used only on line 441, for `!@`.)
+The `let` is never in the chain: the chain is built only from
+`superClass.env()`, and a `let` is not a class.
 
 ## 3. NewExp
 
 ### How it runs
 
-From `src/languages/OBJ/python`:
-
 ```bash
 plcc-rep ../../../obj-lessons/07_newexp
 ```
-
-The comment beside each line says what it prints.
 
 **Listing 5: An object of `B` has `A`'s members and `B`'s**
 
@@ -373,7 +369,8 @@ Now add a subclass. `b` is an object of `B`, as in Listing 5.
 An object has one *part* for each class in its class's chain, plus a root
 part: `b::Root`, then `b::A`, then `b::B`, from the top down. Each class's
 part is a statics environment, a fields environment, and a methods
-environment. The classes keep their own, separate chain on the right.
+environment. The object's parts form its *object chain*, on the left; the
+classes keep their own *statics chain*, on the right.
 
 * Each `new B` builds new fields environments, so `b2` has its own `y` and
   `set <b>y = 1` leaves `<b2>y` as `nil` (Listing 6).
@@ -422,8 +419,7 @@ bind `myclass` and `superclass`. *Reserved words and dynamic dispatch* explains 
 <Exp:NewExp>     ::= NEW <Exp>
 ```
 
-`NewExp.eval` (`spec.plcc`, lines 873–881) evaluates the class and asks it to
-make an object:
+`NewExp.eval` (`spec.plcc`, lines 873–881):
 
 ```python
 def eval(self, env):
@@ -437,8 +433,11 @@ def eval(self, env):
     return objRef.setRef(objectVal)
 ```
 
-`objRef` ends up referring to the new object; it is what `self` is bound to.
-*Reserved words and dynamic dispatch* explains `self`.
+* Line 875 evaluates the class.
+* Line 877 makes `objRef`, a reference to `nil` for now. It is what `self`
+  is bound to.
+* Line 879 asks the class to make the object.
+* Line 881 sets `objRef` to the new object.
 
 `StdClass.makeObject` (lines 454–483) builds one part and returns its
 `ObjectVal`:
@@ -484,15 +483,14 @@ Line by line, against Figure 5:
 * Line 462 is the statics environment. It extends the chain with the class's
   own `staticBindings`, not a copy: that is why a static is shared.
 * Lines 465–468 are the fields environment. `Bindings()` is new on every
-  `new`: that is why fields are not shared.
+  `new`: that is why fields are not shared. Line 468 binds each field to
+  `nil`.
 * Line 471 is the methods environment.
 * Line 474 makes the part's `ObjectVal`, pointing to the bottom of the part.
 
-Lines 476–482 bind `super`, `self` and `this` in the fields. *Reserved words and dynamic dispatch*
-explains them.
+* Lines 476–482 bind `super`, `self` and `this` in the fields.
 
-The root part comes from `EnvClass.makeObject` (lines 402–409): one
-environment extending `init`. Line 408 binds `self` there.
+The root part comes from `EnvClass.makeObject` (lines 402–409):
 
 ```python
     def makeObject(self, objRef):
@@ -505,17 +503,10 @@ environment extending `init`. Line 408 binds `self` there.
         return ObjectVal(env)
 ```
 
-`Fields.addFieldBindings` (lines 837–839) binds each field to `nil`:
+* Line 404 starts from `init`, the `EnvClass`'s environment.
+* Lines 406–408 make one environment, binding only `self`.
 
-```python
-def addFieldBindings(self, fieldBindings):
-    for t in self.symbolList:
-        fieldBindings.add(Binding(t.lexeme, ValRef(Val.nil())))
-```
-
-`Methods.addMethodBindings` (lines 858–862) binds the methods as in `letrec`,
-so each method's `ProcVal` captures the methods environment, and methods can
-call themselves and each other:
+`Methods.addMethodBindings` (lines 858–862):
 
 ```python
 def addMethodBindings(self, env):
@@ -524,6 +515,10 @@ def addMethodBindings(self, env):
     expList = [ProcExp(p) for p in self.procList]
     return LetDecls(self.symbolList, expList).addLetrecBindings(env)
 ```
+
+* Line 862 binds the methods as in `letrec`, so each method's `ProcVal`
+  captures the methods environment, and methods can call themselves and each
+  other.
 
 This is why `.<b>f()` fails. `A`'s part is built first (line 456), so when
 `A`'s methods are bound, the chain ends at `b::A`'s fields. `B`'s part, with
