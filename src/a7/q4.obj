@@ -1,18 +1,22 @@
 define Employee = class
     method rate = proc() 10
 
-    % (b) Change only this body so .<m>pay(2) uses Manager's rate.
+    % (b) Change only this body so pay uses the most specific rate.
     method pay = proc(h) *(h, .rate())
-
-    method payThis = proc(h) *(h, .<this>rate())
-    method paySelf = proc(h) *(h, .<self>rate())
 end
 define Manager = class extends Employee
     method rate = proc() 30
+    method double = proc() *(2, .<this>rate())
+    method doubleUp = proc() *(2, .<super>rate())
+end
+define Director = class extends Manager
+    method rate = proc() 50
 end
 
 define m = new Manager
-.<m>rate()
+define d = new Director
+.<d>rate()
+.<d>pay(2)
+.<d>double()
+.<d>doubleUp()
 .<m>pay(2)
-.<m>payThis(2)
-.<m>paySelf(2)

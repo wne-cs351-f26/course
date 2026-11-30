@@ -182,12 +182,13 @@ Replace this line with your answer.
 
 ## QUESTION 4 — Dynamic dispatch
 
-Read `q4.obj`. `Manager` overrides `rate`. `pay`, `payThis`, and `paySelf`
-call `rate` three different ways.
+Read `q4.obj`. Three classes each define `rate`: `Director` extends
+`Manager`, which extends `Employee`. `pay`, `double`, and `doubleUp` each call
+`rate` a different way.
 
-**(a)** Predict what each of the last four lines prints. Then run `q4.obj` and
-check. For each of the three `pay` methods, say which part of `m` the lookup of
-`rate` starts in, and which `rate` it finds.
+**(a)** Predict what each of the last five lines prints. Then run `q4.obj` and
+check. For each line, say which part of the object the lookup of `rate`
+starts in, and which class's `rate` it finds.
 
 ### ANSWER — (a)
 
@@ -195,10 +196,13 @@ check. For each of the three `pay` methods, say which part of `m` the lookup of
 Replace this line with your answer.
 ```
 
-**(b)** Change only the body of `pay`, as its comment says, so `.<m>pay(2)`
-uses `Manager`'s `rate`. Do not change `Manager`. Run it, and give the line
-you wrote and what it prints. Then say in one sentence how you would call a
-method that a subclass may override.
+**(b)** Change only the body of `pay`, as its comment says, so that `pay`
+uses the most specific `rate` of whatever object it is called on: `Director`'s
+for `d`, `Manager`'s for `m`. Do not change `Manager` or `Director`. Give the
+line you wrote, predict what the last five lines print now, and run it.
+
+`.<d>double()` prints the same number before and after your change, and it
+does not use `Director`'s `rate`. Why not?
 
 ### ANSWER — (b)
 
