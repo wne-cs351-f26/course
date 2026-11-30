@@ -1,0 +1,14 @@
+% superclass
+define A = class
+    static x = 0
+end
+define B = class extends A
+    static x = 1
+
+    % Change the next line so y gets A's x instead of B's.
+    % Don't use the name A: A may be renamed later, and this
+    % line should not have to change when it is.
+    static y = <superclass>x
+end
+
+<B>y

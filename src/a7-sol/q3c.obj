@@ -1,0 +1,19 @@
+% this
+define B = class
+    field x
+
+    % Change the body so it sets the field x in B's part of the
+    % object to the parameter x.
+    method foo = proc(x) set <this>x = x
+
+    method getX = proc() x
+end
+define C = class extends B
+    field x
+    method init = proc() { set x = 3 ; self }
+end
+
+define c = .<new C>init()
+.<c>foo(9)
+.<c>getX()
+<c>x

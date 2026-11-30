@@ -1,0 +1,30 @@
+define base = 7
+define Shape = class
+    static sides = 0
+    static unit = base
+    field name
+    method getColor = proc() color
+end
+define Square = class extends Shape
+    static sides = 4
+    field color
+end
+define Circle = class
+    static radius = 1
+end
+define Triangle =
+    let
+        base = 3
+    in
+        class extends Shape
+            static sides = 3
+            static size = base
+        end
+
+<Square>unit
+<Square>radius
+set <Square>unit = 10
+<Shape>unit
+<Triangle>size
+<new Square>sides
+.<new Square>getColor()

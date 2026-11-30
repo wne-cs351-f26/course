@@ -1,0 +1,19 @@
+% self
+define B = class
+    field x
+
+    % Change the body so it sets the field x of the most specific
+    % class: on a C object, C's x, not the x in B's part.
+    method foo = proc(x) set <self>x = x
+
+    method getX = proc() x
+end
+define C = class extends B
+    field x
+    method init = proc() { set x = 3 ; self }
+end
+
+define c = .<new C>init()
+.<c>foo(9)
+.<c>getX()
+<c>x
