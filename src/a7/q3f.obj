@@ -1,0 +1,18 @@
+% !@
+define x = 7
+define A = class
+    static x = 3
+end
+define B =
+    let
+        x = 11
+    in
+        class extends A
+            static x = 1
+
+            % Change the body so the first x is the let's x (11).
+            % Leave the second x alone.
+            method foo = proc() +(x, x)
+        end
+
+.<new B>foo()

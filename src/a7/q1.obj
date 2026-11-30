@@ -1,0 +1,22 @@
+define Account = class
+    static opened = 0
+    field balance
+    method init = proc(b) { set opened = add1(opened) ; set balance = b ; self }
+    method deposit = proc(n) set balance = +(balance, n)
+    method fee = proc() 5
+    method report = proc() -(balance, .<self>fee())
+end
+define Savings = class extends Account
+    method fee = proc() 0
+end
+
+define a = .<new Account>init(100)
+define s = .<new Savings>init(50)
+
+.<a>deposit(20)
+<a>balance
+<s>balance
+<Account>opened
+<s>opened
+.<a>report()
+.<s>report()

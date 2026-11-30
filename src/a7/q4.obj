@@ -1,0 +1,18 @@
+define Employee = class
+    method rate = proc() 10
+
+    % (b) Change only this body so .<m>pay(2) uses Manager's rate.
+    method pay = proc(h) *(h, .rate())
+
+    method payThis = proc(h) *(h, .<this>rate())
+    method paySelf = proc(h) *(h, .<self>rate())
+end
+define Manager = class extends Employee
+    method rate = proc() 30
+end
+
+define m = new Manager
+.<m>rate()
+.<m>pay(2)
+.<m>payThis(2)
+.<m>paySelf(2)

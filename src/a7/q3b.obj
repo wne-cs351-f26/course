@@ -1,0 +1,13 @@
+% myclass
+define A = class
+    static x = 0
+end
+define B = class extends A
+    static x = 1
+
+    % Change the body so one x is B's static x and the other
+    % is the parameter x. Don't use the name B.
+    method foo = proc(x) +(x, x)
+end
+
+.<new B>foo(5)
