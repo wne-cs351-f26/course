@@ -11,8 +11,8 @@ where it stops.
 
 The skill that matters here is reading an `OBJ` program and saying what it
 prints **and why**, without running it first. The questions are short
-programs. Each one is built so that guessing from Python or Java gives the
-wrong answer somewhere.
+programs, and in several of them, guessing from Python or Java gives the
+wrong answer.
 
 ### Reading
 
@@ -99,7 +99,8 @@ It prints the result of every line, including the name for each `define`.
 A line that fails prints a message such as `no binding for x`, and the run
 continues with the next line.
 
-**The solutions are released with this assignment**, as `a7-sol`. Work
+**The solutions are released with this assignment.** Get them with
+`begin a7-sol`. Work
 each question before you open them. The solutions explain the answers in
 terms of the core concepts, and they are most useful once you have an answer
 of your own to check.
@@ -143,8 +144,8 @@ Read `q2.obj`. Its last seven lines are lookups whose answers depend on how
 `no binding for ...`. Then run `q2.obj` and check.
 
 **(b)** For each line, say in words which chain the lookup walks and where it
-stops. For example: "`<Square>unit` starts in `Square`'s statics, does not
-find `unit`, and finds it one step up, in `Shape`'s statics."
+stops. For example: "`<Square>sides` starts in `Square`'s statics and finds
+`sides` there, so it never reaches `Shape`'s `sides`."
 
 **(c)** `Triangle` is written inside a `let` that binds `base` to `3`. Why does
 `<Triangle>size` not use that `base`?
@@ -201,8 +202,8 @@ uses the most specific `rate` of whatever object it is called on: `Director`'s
 for `d`, `Manager`'s for `m`. Do not change `Manager` or `Director`. Give the
 line you wrote, predict what the last five lines print now, and run it.
 
-`.<d>double()` prints the same number before and after your change, and it
-does not use `Director`'s `rate`. Why not?
+`double` is written in `Manager` and calls `rate` through `this`. Why does
+`.<d>double()` not use `Director`'s `rate`?
 
 ### ANSWER — (b)
 
